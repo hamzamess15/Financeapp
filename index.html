@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>المالية الذكية - تطبيق موبايل</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            direction: rtl;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        /* Header - محسّن للموبايل */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .settings-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quick-stat {
+            background: rgba(255,255,255,0.15);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .quick-stat .label {
+            font-size: 0.75em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .quick-stat .value {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        /* Navigation Tabs - محسّنة للموبايل */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            background: white;
+            padding: 10px;
+            gap: 8px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            flex-shrink: 0;
+            padding: 12px 20px;
+            background: var(--light);
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+        }
+
+        .tab:active {
+            transform: scale(0.95);
+        }
+
+        /* Container */
+        .container {
+            padding: 15px;
+            max-width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards - محسّنة للموبايل */
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        /* Stat Cards */
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .stat-card.income {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .stat-card.expense {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .stat-card.savings {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .stat-card.goal {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+        }
+
+        /* Input Groups - محسّنة للموبايل */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 0.95em;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px; /* مهم لمنع zoom في iOS */
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        /* Buttons - محسّنة للموبايل */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 35px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            transition: width 0.8s ease;
+        }
+
+        /* Expense List */
+        .expense-list {
+            margin-top: 15px;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--light);
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-right: 4px solid var(--primary);
+        }
+
+        .expense-item strong {
+            font-size: 0.95em;
+        }
+
+        .expense-item span {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-right: 5px solid var(--success);
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-right: 5px solid var(--warning);
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border-right: 5px solid var(--danger);
+        }
+
+        /* Modal Settings */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+            font-size: 1.3em;
+        }
+
+        .close-modal {
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        /* Goal Card */
+        .goal-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .goal-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .goal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .goal-actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* FAB Button */
+        .fab {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 28px;
+            box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        /* Dark Theme Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #111827;
+                --dark: #f3f4f6;
+                --light: #1f2937;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--dark);
+            }
+
+            .card {
+                background: #1f2937;
+                color: var(--dark);
+            }
+
+            .input-group input,
+            .input-group select {
+                background: #111827;
+                color: var(--dark);
+                border-color: #374151;
+            }
+
+            .modal-content {
+                background: #1f2937;
+                color: var(--dark);
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9em;
+        }
+
+        .comparison-table th {
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: var(--light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-top">
+            <h1>💰 المالية الذكية</h1>
+            <button class="settings-btn" onclick="openSettings()">⚙️</button>
+        </div>
+
+        <div class="quick-stats">
+            <div class="quick-stat">
+                <div class="label">الدخل</div>
+                <div class="value" id="headerIncome">0</div>
+            </div>
+            <div class="quick-stat">
+                <div class="label">المصروفات</div>
+                <div class="value" id="headerExpense">0</div>
+            </div>
+            <div class="quick-stat">
+                <div class="label">الادخار</div>
+                <div class="value" id="headerSavings">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab(0)">📊 لوحة التحكم</button>
+        <button class="tab" onclick="switchTab(1)">📝 إدخال البيانات</button>
+        <button class="tab" onclick="switchTab(2)">📈 التحليلات</button>
+        <button class="tab" onclick="switchTab(3)">📅 المقارنة الشهرية</button>
+        <button class="tab" onclick="switchTab(4)">🎯 الأهداف</button>
+        <button class="tab" onclick="switchTab(5)">🔔 الفواتير</button>
+        <button class="tab" onclick="switchTab(6)">🧮 الحاسبات</button>
+        <button class="tab" onclick="switchTab(7)">🏆 الإنجازات</button>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+
+        <!-- Tab 1: Dashboard -->
+        <div class="tab-content active" id="tab0">
+            <div id="alerts"></div>
+
+            <div class="stat-cards">
+                <div class="stat-card income">
+                    <h4>إجمالي الدخل</h4>
+                    <div class="value" id="dashIncome">0</div>
+                </div>
+                <div class="stat-card expense">
+                    <h4>إجمالي المصروفات</h4>
+                    <div class="value" id="dashExpense">0</div>
+                </div>
+                <div class="stat-card savings">
+                    <h4>الادخار الشهري</h4>
+                    <div class="value" id="dashSavings">0</div>
+                </div>
+                <div class="stat-card goal">
+                    <h4>تقدم الأهداف</h4>
+                    <div class="value" id="dashGoalProgress">0%</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>معدل الادخار</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="savingsProgress" style="width: 0%;">0%</div>
+                </div>
+                <p id="savingsText" style="margin-top: 10px; text-align: center; color: #666;"></p>
+            </div>
+
+            <div class="card">
+                <h3>أكبر 5 مصروفات</h3>
+                <div id="topExpenses"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Input Data -->
+        <div class="tab-content" id="tab1">
+            <div class="card">
+                <h3>💵 الدخل الشهري</h3>
+                <div class="input-group">
+                    <label>الراتب الأساسي</label>
+                    <input type="number" id="salary" value="85000" />
+                </div>
+                <div class="input-group">
+                    <label>المكافآت والحوافز</label>
+                    <input type="number" id="bonus" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>دخل إضافي</label>
+                    <input type="number" id="otherIncome" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>عوائد استثمارات</label>
+                    <input type="number" id="investments" value="0" />
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🏠 المصروفات الأساسية</h3>
+                <div class="input-group">
+                    <label>الإيجار / القسط</label>
+                    <input type="number" id="rent" value="35000" />
+                </div>
+                <div class="input-group">
+                    <label>الكهرباء والماء</label>
+                    <input type="number" id="utilities" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>الإنترنت والهاتف</label>
+                    <input type="number" id="internet" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>التأمينات</label>
+                    <input type="number" id="insurance" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>أقساط وقروض</label>
+                    <input type="number" id="loans" value="0" />
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🍔 الطعام والشراب</h3>
+                <div class="input-group">
+                    <label>مشتريات البقالة</label>
+                    <input type="number" id="food" value="18000" />
+                </div>
+                <div class="input-group">
+                    <label>المطاعم والكافيهات</label>
+                    <input type="number" id="dining" value="0" />
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🚗 المواصلات</h3>
+                <div class="input-group">
+                    <label>وقود / مواصلات</label>
+                    <input type="number" id="transport" value="7000" />
+                </div>
+                <div class="input-group">
+                    <label>صيانة السيارة</label>
+                    <input type="number" id="carMaintenance" value="0" />
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>👕 شخصية وأخرى</h3>
+                <div class="input-group">
+                    <label>ملابس</label>
+                    <input type="number" id="clothes" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>عناية شخصية</label>
+                    <input type="number" id="personal" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>تعليم</label>
+                    <input type="number" id="education" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>رياضة ولياقة</label>
+                    <input type="number" id="sports" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>ترفيه</label>
+                    <input type="number" id="entertainment" value="5000" />
+                </div>
+                <div class="input-group">
+                    <label>هدايا ومناسبات</label>
+                    <input type="number" id="gifts" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>أخرى</label>
+                    <input type="number" id="other" value="10000" />
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="saveData()">💾 حفظ البيانات</button>
+        </div>
+
+        <!-- Tab 3: Analysis -->
+        <div class="tab-content" id="tab2">
+            <div class="card">
+                <h3>تحليل الدخل</h3>
+                <div id="incomeAnalysis"></div>
+            </div>
+
+            <div class="card">
+                <h3>التوصيات</h3>
+                <div id="recommendations"></div>
+            </div>
+
+            <div class="card">
+                <h3>نسب المصروفات</h3>
+                <div id="expenseRatios"></div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Monthly Comparison -->
+        <div class="tab-content" id="tab3">
+            <div class="card">
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <select id="monthSelect" style="flex: 1; padding: 12px; border: 2px solid #e5e7eb; border-radius: 10px;">
+                        <option value="0">يناير</option>
+                        <option value="1">فبراير</option>
+                        <option value="2">مارس</option>
+                        <option value="3">أبريل</option>
+                        <option value="4">مايو</option>
+                        <option value="5">يونيو</option>
+                        <option value="6">يوليو</option>
+                        <option value="7">أغسطس</option>
+                        <option value="8">سبتمبر</option>
+                        <option value="9">أكتوبر</option>
+                        <option value="10">نوفمبر</option>
+                        <option value="11">ديسمبر</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" onclick="saveMonthData()">💾 حفظ بيانات الشهر</button>
+                <button class="btn btn-danger" onclick="clearMonthData()">🗑️ مسح بيانات الشهر</button>
+            </div>
+
+            <div class="card">
+                <h3>ملخص الأشهر المحفوظة</h3>
+                <div id="monthsSummary"></div>
+            </div>
+
+            <div class="card">
+                <h3>الإحصائيات</h3>
+                <div id="monthlyStats"></div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Goals -->
+        <div class="tab-content" id="tab4">
+            <div class="card">
+                <h3>➕ إضافة هدف جديد</h3>
+                <div class="input-group">
+                    <label>اسم الهدف</label>
+                    <input type="text" id="goalName" placeholder="مثال: شراء سيارة" />
+                </div>
+                <div class="input-group">
+                    <label>المبلغ المطلوب (د.ج)</label>
+                    <input type="number" id="goalAmount" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>المبلغ الحالي (د.ج)</label>
+                    <input type="number" id="goalCurrent" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>المدة بالأشهر</label>
+                    <input type="number" id="goalMonths" placeholder="12" />
+                </div>
+                <button class="btn btn-success" onclick="addGoal()">➕ إضافة الهدف</button>
+            </div>
+
+            <div id="goalsContainer"></div>
+        </div>
+
+        <!-- Tab 6: Bills -->
+        <div class="tab-content" id="tab5">
+            <div class="card">
+                <h3>➕ إضافة فاتورة</h3>
+                <div class="input-group">
+                    <label>اسم الفاتورة</label>
+                    <input type="text" id="billName" placeholder="مثال: كهرباء" />
+                </div>
+                <div class="input-group">
+                    <label>المبلغ (د.ج)</label>
+                    <input type="number" id="billAmt" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>يوم الاستحقاق</label>
+                    <input type="number" id="billDay" min="1" max="31" value="1" />
+                </div>
+                <button class="btn btn-success" onclick="addBill()">➕ إضافة الفاتورة</button>
+            </div>
+
+            <div class="card">
+                <h3>الفواتير المحفوظة</h3>
+                <div id="billsList"></div>
+            </div>
+        </div>
+
+        <!-- Tab 7: Calculators -->
+        <div class="tab-content" id="tab6">
+            <div class="card">
+                <h3>🧮 حاسبة القرض</h3>
+                <div class="input-group">
+                    <label>مبلغ القرض (د.ج)</label>
+                    <input type="number" id="loanAmt" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>نسبة الفائدة السنوية (%)</label>
+                    <input type="number" id="loanRate" placeholder="0" step="0.1" />
+                </div>
+                <div class="input-group">
+                    <label>مدة القرض (شهر)</label>
+                    <input type="number" id="loanMonths" placeholder="12" />
+                </div>
+                <button class="btn btn-primary" onclick="calcLoan()">احسب</button>
+                <div id="loanRes"></div>
+            </div>
+
+            <div class="card">
+                <h3>💰 حاسبة الزكاة</h3>
+                <div class="input-group">
+                    <label>المدخرات النقدية (د.ج)</label>
+                    <input type="number" id="zakatSav" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>الذهب (غرام)</label>
+                    <input type="number" id="zakatGold" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>سعر غرام الذهب (د.ج)</label>
+                    <input type="number" id="zakatPrice" placeholder="0" />
+                </div>
+                <button class="btn btn-primary" onclick="calcZakat()">احسب</button>
+                <div id="zakatRes"></div>
+            </div>
+
+            <div class="card">
+                <h3>📊 حاسبة الاستثمار</h3>
+                <div class="input-group">
+                    <label>المبلغ الأولي (د.ج)</label>
+                    <input type="number" id="invInit" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>الإضافة الشهرية (د.ج)</label>
+                    <input type="number" id="invMon" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>العائد السنوي المتوقع (%)</label>
+                    <input type="number" id="invRate" placeholder="5" step="0.1" />
+                </div>
+                <div class="input-group">
+                    <label>المدة (سنوات)</label>
+                    <input type="number" id="invYears" placeholder="10" />
+                </div>
+                <button class="btn btn-primary" onclick="calcInvest()">احسب</button>
+                <div id="invRes"></div>
+            </div>
+
+            <div class="card">
+                <h3>🛡️ حاسبة صندوق الطوارئ</h3>
+                <div class="input-group">
+                    <label>المصروفات الشهرية (د.ج)</label>
+                    <input type="number" id="emergMon" placeholder="0" />
+                </div>
+                <div class="input-group">
+                    <label>عدد الأشهر المستهدفة</label>
+                    <input type="number" id="emergMonths" value="6" />
+                </div>
+                <div class="input-group">
+                    <label>المدخرات الحالية (د.ج)</label>
+                    <input type="number" id="emergCurr" placeholder="0" />
+                </div>
+                <button class="btn btn-primary" onclick="calcEmerg()">احسب</button>
+                <div id="emergRes"></div>
+            </div>
+        </div>
+
+        <!-- Tab 8: Achievements -->
+        <div class="tab-content" id="tab7">
+            <div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div>
+                        <h3 style="margin: 0; color: white;">المستوى <span id="userLevel">1</span></h3>
+                        <p style="margin: 5px 0; opacity: 0.9;">استمر في التقدم!</p>
+                    </div>
+                    <div style="font-size: 3em;">🏆</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); border-radius: 20px; height: 30px; overflow: hidden;">
+                    <div id="levelProgress" style="background: rgba(255,255,255,0.9); height: 100%; width: 0%; transition: width 0.5s; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #667eea; font-size: 0.9em;">0/100 XP</div>
+                </div>
+                <p style="margin-top: 10px; text-align: center; opacity: 0.9;"><span id="currentXP">0</span> / <span id="nextLevelXP">100</span> XP</p>
+            </div>
+
+            <div class="card">
+                <h3>🏅 الإنجازات (<span id="achievementCount">0</span>/12)</h3>
+                <div id="achievementsList"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FAB Button -->
+    <button class="fab" onclick="saveData()">💾</button>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ الإعدادات</h2>
+                <button class="close-modal" onclick="closeSettings()">×</button>
+            </div>
+
+            <button class="btn btn-success" onclick="exportToExcel()">📥 تصدير إلى Excel</button>
+            <button class="btn btn-primary" onclick="printReport()">🖨️ طباعة التقرير</button>
+            <button class="btn btn-danger" onclick="resetData()">🗑️ إعادة تعيين البيانات</button>
+
+            <div style="margin-top: 20px; padding: 15px; background: #f3f4f6; border-radius: 10px;">
+                <p style="margin: 0; color: #666; font-size: 0.9em;">الإصدار: 12.0 Mobile</p>
+                <p style="margin: 5px 0; color: #666; font-size: 0.9em;">تطبيق إدارة المالية الشخصية</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let monthlyData = JSON.parse(localStorage.getItem('monthlyData')) || {};
+        let goals = JSON.parse(localStorage.getItem('goals')) || [];
+        let bills = JSON.parse(localStorage.getItem('bills')) || [];
+
+        // Utility Functions
+        function formatNumber(num) {
+            return num.toLocaleString('ar-DZ');
+        }
+
+        // Tab Switching
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+
+            contents.forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+
+            // Trigger specific updates
+            if (index === 3) {
+                updateMonthsSummary();
+                updateMonthlyStats();
+            } else if (index === 4) {
+                displayGoals();
+            } else if (index === 5) {
+                showBills();
+            } else if (index === 7) {
+                updateGamification();
+            }
+        }
+
+        // Calculate All
+        function calculateAll() {
+            const income = parseFloat(document.getElementById('salary').value || 0) +
+                          parseFloat(document.getElementById('bonus').value || 0) +
+                          parseFloat(document.getElementById('otherIncome').value || 0) +
+                          parseFloat(document.getElementById('investments').value || 0);
+
+            const expenses = {
+                rent: parseFloat(document.getElementById('rent').value || 0),
+                utilities: parseFloat(document.getElementById('utilities').value || 0),
+                internet: parseFloat(document.getElementById('internet').value || 0),
+                insurance: parseFloat(document.getElementById('insurance').value || 0),
+                loans: parseFloat(document.getElementById('loans').value || 0),
+                food: parseFloat(document.getElementById('food').value || 0),
+                dining: parseFloat(document.getElementById('dining').value || 0),
+                transport: parseFloat(document.getElementById('transport').value || 0),
+                carMaintenance: parseFloat(document.getElementById('carMaintenance').value || 0),
+                clothes: parseFloat(document.getElementById('clothes').value || 0),
+                personal: parseFloat(document.getElementById('personal').value || 0),
+                education: parseFloat(document.getElementById('education').value || 0),
+                sports: parseFloat(document.getElementById('sports').value || 0),
+                entertainment: parseFloat(document.getElementById('entertainment').value || 0),
+                gifts: parseFloat(document.getElementById('gifts').value || 0),
+                other: parseFloat(document.getElementById('other').value || 0)
+            };
+
+            const totalExpense = Object.values(expenses).reduce((a, b) => a + b, 0);
+            const savings = income - totalExpense;
+            const savingsRate = income > 0 ? (savings / income * 100) : 0;
+
+            // Update Header
+            document.getElementById('headerIncome').textContent = formatNumber(Math.round(income));
+            document.getElementById('headerExpense').textContent = formatNumber(Math.round(totalExpense));
+            document.getElementById('headerSavings').textContent = formatNumber(Math.round(savings));
+
+            // Update Dashboard
+            document.getElementById('dashIncome').textContent = formatNumber(Math.round(income));
+            document.getElementById('dashExpense').textContent = formatNumber(Math.round(totalExpense));
+            document.getElementById('dashSavings').textContent = formatNumber(Math.round(savings));
+
+            // Update Savings Progress
+            const progressBar = document.getElementById('savingsProgress');
+            const displayRate = Math.max(0, Math.min(100, savingsRate));
+            progressBar.style.width = displayRate + '%';
+            progressBar.textContent = savingsRate.toFixed(1) + '%';
+
+            if (savingsRate >= 20) {
+                progressBar.style.background = 'linear-gradient(90deg, #11998e, #38ef7d)';
+                document.getElementById('savingsText').textContent = '🎉 ممتاز! معدل ادخار عالي!';
+            } else if (savingsRate >= 10) {
+                progressBar.style.background = 'linear-gradient(90deg, #fdcb6e, #f093fb)';
+                document.getElementById('savingsText').textContent = '👍 جيد! حاول الوصول لـ 20%';
+            } else if (savingsRate >= 0) {
+                progressBar.style.background = 'linear-gradient(90deg, #f093fb, #f5576c)';
+                document.getElementById('savingsText').textContent = '⚠️ منخفض! حاول زيادة الادخار';
+            } else {
+                progressBar.style.background = 'linear-gradient(90deg, #ff6b6b, #c0392b)';
+                document.getElementById('savingsText').textContent = '❌ عجز مالي! راجع مصروفاتك';
+            }
+
+            // Update Alerts
+            updateAlerts(income, totalExpense, savings, savingsRate);
+
+            // Update Top Expenses
+            updateTopExpenses(expenses);
+
+            // Update Analysis
+            updateIncomeAnalysis(income, totalExpense, savings);
+            updateRecommendations(income, totalExpense, savingsRate, expenses);
+            updateExpenseRatios(expenses, income);
+
+            return { income, expenses, totalExpense, savings, savingsRate };
+        }
+
+        // Update Alerts
+        function updateAlerts(income, expense, savings, savingsRate) {
+            const alerts = document.getElementById('alerts');
+            let html = '';
+
+            if (savings < 0) {
+                html = `<div class="alert alert-danger">
+                    <strong>⚠️ تحذير!</strong> مصروفاتك أكبر من دخلك بمقدار ${formatNumber(Math.abs(savings))} د.ج
+                </div>`;
+            } else if (savingsRate < 5) {
+                html = `<div class="alert alert-danger">
+                    <strong>⚠️ انتباه!</strong> معدل ادخارك منخفض جداً: ${savingsRate.toFixed(1)}%
+                </div>`;
+            } else if (savingsRate < 10) {
+                html = `<div class="alert alert-warning">
+                    <strong>💡 تحسين!</strong> حاول زيادة معدل الادخار لـ 10% على الأقل
+                </div>`;
+            } else if (savingsRate >= 30) {
+                html = `<div class="alert alert-success">
+                    <strong>🎉 رائع!</strong> معدل ادخار ممتاز! استمر!
+                </div>`;
+            } else if (savingsRate >= 20) {
+                html = `<div class="alert alert-success">
+                    <strong>👍 جيد جداً!</strong> معدل ادخار صحي
+                </div>`;
+            }
+
+            alerts.innerHTML = html;
+        }
+
+        // Update Top Expenses
+        function updateTopExpenses(expenses) {
+            const container = document.getElementById('topExpenses');
+            const labels = {
+                rent: 'الإيجار/القسط', utilities: 'الكهرباء', internet: 'الإنترنت',
+                insurance: 'التأمينات', loans: 'الأقساط', food: 'البقالة',
+                dining: 'المطاعم', transport: 'المواصلات', carMaintenance: 'صيانة السيارة',
+                clothes: 'الملابس', personal: 'شخصية', education: 'التعليم',
+                sports: 'الرياضة', entertainment: 'الترفيه', gifts: 'الهدايا',
+                other: 'أخرى'
+            };
+
+            const sorted = Object.entries(expenses)
+                .filter(([_, v]) => v > 0)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">لا توجد مصروفات</p>';
+                return;
+            }
+
+            let html = '<div class="expense-list">';
+            sorted.forEach(([key, value]) => {
+                html += `<div class="expense-item">
+                    <strong>${labels[key]}</strong>
+                    <span>${formatNumber(value)} د.ج</span>
+                </div>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Update Income Analysis
+        function updateIncomeAnalysis(income, expense, savings) {
+            const container = document.getElementById('incomeAnalysis');
+            const savingsRate = income > 0 ? (savings / income * 100) : 0;
+            const expenseRate = income > 0 ? (expense / income * 100) : 0;
+
+            let rating, ratingColor;
+            if (savingsRate >= 30) {
+                rating = '🏆 ممتاز';
+                ratingColor = '#00b894';
+            } else if (savingsRate >= 20) {
+                rating = '✅ جيد جداً';
+                ratingColor = '#00b894';
+            } else if (savingsRate >= 10) {
+                rating = '⚠️ مقبول';
+                ratingColor = '#fdcb6e';
+            } else if (savings >= 0) {
+                rating = '❌ ضعيف';
+                ratingColor = '#ff7675';
+            } else {
+                rating = '🚨 خطر';
+                ratingColor = '#d63031';
+            }
+
+            const html = `
+                <div style="margin-bottom: 15px;">
+                    <strong>إجمالي الدخل:</strong> ${formatNumber(income)} د.ج
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>إجمالي المصروفات:</strong> ${formatNumber(expense)} د.ج
+                    <span style="margin-right: 10px; background: #fff3cd; color: #856404; padding: 3px 8px; border-radius: 12px; font-size: 0.85em;">
+                        ${expenseRate.toFixed(1)}%
+                    </span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>الادخار:</strong> ${formatNumber(savings)} د.ج
+                    <span style="margin-right: 10px; background: ${savings >= 0 ? '#d1fae5' : '#fee2e2'}; color: ${savings >= 0 ? '#065f46' : '#991b1b'}; padding: 3px 8px; border-radius: 12px; font-size: 0.85em;">
+                        ${savingsRate.toFixed(1)}%
+                    </span>
+                </div>
+                <div style="padding: 20px; background: ${ratingColor}22; border-radius: 10px; margin-top: 15px; border-right: 5px solid ${ratingColor};">
+                    <strong style="font-size: 1.1em;">التقييم:</strong>
+                    <span style="color: ${ratingColor}; font-size: 1.2em; font-weight: bold;">${rating}</span>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Update Recommendations
+        function updateRecommendations(income, expense, savingsRate, expenses) {
+            const container = document.getElementById('recommendations');
+            let recommendations = [];
+
+            if (savingsRate < 10 || savingsRate < 0) {
+                recommendations.push({
+                    icon: '💰',
+                    text: `معدل الادخار منخفض! حاول الوصول لـ 20% على الأقل`,
+                    priority: 'high'
+                });
+            }
+
+            const totalFood = (expenses.food || 0) + (expenses.dining || 0);
+            const foodRate = income > 0 ? (totalFood / income * 100) : 0;
+            if (foodRate > 25) {
+                recommendations.push({
+                    icon: '🍔',
+                    text: `مصروفات الطعام مرتفعة (${foodRate.toFixed(1)}%). حاول التقليل`,
+                    priority: 'medium'
+                });
+            }
+
+            const totalTransport = (expenses.transport || 0) + (expenses.carMaintenance || 0);
+            const transportRate = income > 0 ? (totalTransport / income * 100) : 0;
+            if (transportRate > 15) {
+                recommendations.push({
+                    icon: '🚗',
+                    text: `مصروفات المواصلات مرتفعة (${transportRate.toFixed(1)}%)`,
+                    priority: 'medium'
+                });
+            }
+
+            if ((expenses.entertainment || 0) + (expenses.sports || 0) + (expenses.gifts || 0) > income * 0.15) {
+                recommendations.push({
+                    icon: '🎮',
+                    text: `مصروفات الترفيه أكثر من 15% من الدخل`,
+                    priority: 'low'
+                });
+            }
+
+            if ((expenses.loans || 0) > income * 0.3) {
+                recommendations.push({
+                    icon: '💳',
+                    text: `الأقساط أكثر من 30% من الدخل. خطر مالي!`,
+                    priority: 'critical'
+                });
+            }
+
+            if (recommendations.length === 0) {
+                recommendations.push({
+                    icon: '✅',
+                    text: 'رائع! أموالك في وضع جيد!',
+                    priority: 'success'
+                });
+            }
+
+            const priorityColors = {
+                critical: '#d63031',
+                high: '#ff7675',
+                medium: '#fdcb6e',
+                low: '#74b9ff',
+                success: '#00b894'
+            };
+
+            const html = recommendations.map(r => `
+                <div style="padding: 12px; background: ${priorityColors[r.priority]}22; margin-bottom: 10px; border-radius: 8px; border-right: 4px solid ${priorityColors[r.priority]};">
+                    <span style="font-size: 1.2em; margin-left: 8px;">${r.icon}</span>
+                    ${r.text}
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        // Update Expense Ratios
+        function updateExpenseRatios(expenses, income) {
+            const container = document.getElementById('expenseRatios');
+
+            if (income === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">أدخل الدخل أولاً</p>';
+                return;
+            }
+
+            const groups = {
+                '🏠 الأساسيات': (expenses.rent || 0) + (expenses.utilities || 0) + (expenses.internet || 0) + (expenses.insurance || 0) + (expenses.loans || 0),
+                '🍔 الطعام': (expenses.food || 0) + (expenses.dining || 0),
+                '🚗 المواصلات': (expenses.transport || 0) + (expenses.carMaintenance || 0),
+                '🎮 الترفيه': (expenses.sports || 0) + (expenses.entertainment || 0) + (expenses.gifts || 0),
+                '👕 شخصية': (expenses.clothes || 0) + (expenses.personal || 0) + (expenses.education || 0) + (expenses.other || 0)
+            };
+
+            let html = '';
+            Object.entries(groups).forEach(([label, value]) => {
+                if (value > 0) {
+                    const percentage = (value / income * 100).toFixed(1);
+                    const color = percentage > 50 ? '#d63031' : percentage > 30 ? '#fdcb6e' : '#00b894';
+
+                    html += `
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <strong>${label}</strong>
+                                <span style="font-weight: bold; color: ${color};">${percentage}%</span>
+                            </div>
+                            <div class="progress-bar" style="height: 25px;">
+                                <div class="progress-fill" style="width: ${Math.min(100, percentage)}%; background: linear-gradient(90deg, ${color}, ${color}dd);">
+                                    ${formatNumber(value)} د.ج
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Save Data
+        function saveData() {
+            const data = calculateAll();
+
+            // Save to localStorage
+            const inputs = document.querySelectorAll('input[type="number"]');
+            const saveData = {};
+            inputs.forEach(input => {
+                saveData[input.id] = input.value;
+            });
+            localStorage.setItem('financeData', JSON.stringify(saveData));
+
+            // Update goal progress
+            updateGoalProgress();
+
+            alert('✅ تم حفظ البيانات بنجاح!');
+        }
+
+        // Load from localStorage
+        function loadFromLocalStorage() {
+            const data = JSON.parse(localStorage.getItem('financeData'));
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    const input = document.getElementById(key);
+                    if (input) input.value = data[key];
+                });
+            }
+        }
+
+        // Monthly Data Functions
+        function saveMonthData() {
+            const monthIndex = document.getElementById('monthSelect').value;
+            const data = calculateAll();
+
+            monthlyData[monthIndex] = {
+                income: data.income,
+                expense: data.totalExpense,
+                savings: data.savings,
+                date: new Date().toISOString()
+            };
+
+            localStorage.setItem('monthlyData', JSON.stringify(monthlyData));
+            alert('✅ تم حفظ بيانات الشهر!');
+            updateMonthsSummary();
+            updateMonthlyStats();
+        }
+
+        function clearMonthData() {
+            if (!confirm('هل تريد مسح جميع البيانات الشهرية؟')) return;
+
+            monthlyData = {};
+            localStorage.setItem('monthlyData', JSON.stringify(monthlyData));
+            alert('✅ تم مسح البيانات!');
+            updateMonthsSummary();
+            updateMonthlyStats();
+        }
+
+        function updateMonthsSummary() {
+            const container = document.getElementById('monthsSummary');
+            const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+            if (Object.keys(monthlyData).length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">لا توجد بيانات محفوظة</p>';
+                return;
+            }
+
+            let html = '<table class="comparison-table"><thead><tr><th>الشهر</th><th>الدخل</th><th>المصروفات</th><th>الادخار</th><th>معدل الادخار</th></tr></thead><tbody>';
+
+            Object.entries(monthlyData).sort((a, b) => a[0] - b[0]).forEach(([index, data]) => {
+                const savingsRate = data.income > 0 ? ((data.savings / data.income * 100).toFixed(1)) : '0';
+                const badgeClass = savingsRate >= 20 ? 'success' : savingsRate >= 10 ? 'warning' : 'danger';
+
+                html += `
+                    <tr>
+                        <td><strong>${months[index]}</strong></td>
+                        <td>${formatNumber(data.income)}</td>
+                        <td>${formatNumber(data.expense)}</td>
+                        <td>${formatNumber(data.savings)}</td>
+                        <td><span style="background: ${badgeClass === 'success' ? '#d1fae5' : badgeClass === 'warning' ? '#fef3c7' : '#fee2e2'}; color: ${badgeClass === 'success' ? '#065f46' : badgeClass === 'warning' ? '#92400e' : '#991b1b'}; padding: 4px 8px; border-radius: 12px; font-size: 0.85em;">${savingsRate}%</span></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function updateMonthlyStats() {
+            const container = document.getElementById('monthlyStats');
+
+            if (Object.keys(monthlyData).length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">لا توجد إحصائيات</p>';
+                return;
+            }
+
+            const data = Object.values(monthlyData);
+            const avgIncome = data.reduce((a, b) => a + b.income, 0) / data.length;
+            const avgExpense = data.reduce((a, b) => a + b.expense, 0) / data.length;
+            const avgSavings = data.reduce((a, b) => a + b.savings, 0) / data.length;
+            const totalSavings = data.reduce((a, b) => a + b.savings, 0);
+
+            const html = `
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #667eea22, #764ba222); border-radius: 12px;">
+                        <div style="font-size: 2em;">💰</div>
+                        <div style="font-size: 1.3em; font-weight: bold; color: #667eea;">${formatNumber(Math.round(avgIncome))}</div>
+                        <div style="color: #666; font-size: 0.9em;">متوسط الدخل</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #ff6b9d22, #f5576c22); border-radius: 12px;">
+                        <div style="font-size: 2em;">💸</div>
+                        <div style="font-size: 1.3em; font-weight: bold; color: #ff6b9d;">${formatNumber(Math.round(avgExpense))}</div>
+                        <div style="color: #666; font-size: 0.9em;">متوسط المصروفات</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #00b89422, #00d9a522); border-radius: 12px;">
+                        <div style="font-size: 2em;">📊</div>
+                        <div style="font-size: 1.3em; font-weight: bold; color: #00b894;">${formatNumber(Math.round(avgSavings))}</div>
+                        <div style="color: #666; font-size: 0.9em;">متوسط الادخار</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #4facfe22, #00f2fe22); border-radius: 12px;">
+                        <div style="font-size: 2em;">💎</div>
+                        <div style="font-size: 1.3em; font-weight: bold; color: #4facfe;">${formatNumber(Math.round(totalSavings))}</div>
+                        <div style="color: #666; font-size: 0.9em;">إجمالي الادخار</div>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Goals Functions
+        function addGoal() {
+            const name = document.getElementById('goalName').value;
+            const amount = parseFloat(document.getElementById('goalAmount').value || 0);
+            const current = parseFloat(document.getElementById('goalCurrent').value || 0);
+            const months = parseInt(document.getElementById('goalMonths').value || 12);
+
+            if (!name || amount <= 0) {
+                alert('⚠️ أدخل اسم الهدف والمبلغ!');
+                return;
+            }
+
+            const goal = {
+                id: Date.now(),
+                name,
+                amount,
+                current,
+                months,
+                created: new Date().toISOString()
+            };
+
+            goals.push(goal);
+            localStorage.setItem('goals', JSON.stringify(goals));
+
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalAmount').value = '';
+            document.getElementById('goalCurrent').value = '';
+            document.getElementById('goalMonths').value = 12;
+
+            displayGoals();
+            updateGoalProgress();
+        }
+
+        function displayGoals() {
+            const container = document.getElementById('goalsContainer');
+
+            if (goals.length === 0) {
+                container.innerHTML = '<div class="card"><p style="text-align: center; color: #999; padding: 20px;">لا توجد أهداف محفوظة</p></div>';
+                return;
+            }
+
+            let html = '';
+            goals.forEach(goal => {
+                const progress = goal.amount > 0 ? (goal.current / goal.amount * 100) : 0;
+                const remaining = goal.amount - goal.current;
+                const monthlyNeeded = remaining / goal.months;
+
+                html += `
+                    <div class="goal-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="color: #333; margin: 0;">${goal.name}</h4>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>الهدف:</strong> ${formatNumber(goal.amount)} د.ج<br>
+                            <strong>الحالي:</strong> ${formatNumber(goal.current)} د.ج<br>
+                            <strong>المتبقي:</strong> ${formatNumber(remaining)} د.ج
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(100, progress)}%; background: linear-gradient(90deg, #fa709a, #fee140);">
+                                ${progress.toFixed(1)}%
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px; color: #666;">
+                            <strong>${formatNumber(Math.round(monthlyNeeded))}</strong> د.ج شهرياً لمدة ${goal.months} شهر
+                        </div>
+                        <div class="goal-actions">
+                            <button style="background: #00b894; color: white;" onclick="updateGoalCurrent(${goal.id})">✏️ تحديث</button>
+                            <button style="background: #ff7675; color: white;" onclick="deleteGoal(${goal.id})">🗑️ حذف</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateGoalCurrent(id) {
+            const goal = goals.find(g => g.id === id);
+            if (!goal) return;
+
+            const newCurrent = prompt(`تحديث المبلغ الحالي لـ "${goal.name}"
+الحالي: ${formatNumber(goal.current)} د.ج
+أدخل المبلغ الجديد:`, goal.current);
+
+            if (newCurrent !== null && !isNaN(newCurrent)) {
+                goal.current = parseFloat(newCurrent);
+                localStorage.setItem('goals', JSON.stringify(goals));
+                displayGoals();
+                updateGoalProgress();
+            }
+        }
+
+        function deleteGoal(id) {
+            if (!confirm('هل تريد حذف هذا الهدف?')) return;
+
+            goals = goals.filter(g => g.id !== id);
+            localStorage.setItem('goals', JSON.stringify(goals));
+            displayGoals();
+            updateGoalProgress();
+        }
+
+        function updateGoalProgress() {
+            if (goals.length === 0) {
+                document.getElementById('dashGoalProgress').textContent = '0%';
+                return;
+            }
+
+            const totalProgress = goals.reduce((acc, goal) => {
+                return acc + (goal.amount > 0 ? (goal.current / goal.amount * 100) : 0);
+            }, 0) / goals.length;
+
+            document.getElementById('dashGoalProgress').textContent = totalProgress.toFixed(1) + '%';
+        }
+
+        // Bills Functions
+        function addBill() {
+            const name = document.getElementById('billName').value;
+            const amount = parseFloat(document.getElementById('billAmt').value || 0);
+            const day = parseInt(document.getElementById('billDay').value || 1);
+
+            if (!name || amount <= 0) {
+                alert('⚠️ أدخل اسم الفاتورة والمبلغ!');
+                return;
+            }
+
+            bills.push({ name, amount, day });
+            localStorage.setItem('bills', JSON.stringify(bills));
+
+            document.getElementById('billName').value = '';
+            document.getElementById('billAmt').value = '';
+            document.getElementById('billDay').value = 1;
+
+            showBills();
+            alert('✅ تمت إضافة الفاتورة!');
+        }
+
+        function showBills() {
+            const container = document.getElementById('billsList');
+
+            if (bills.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">لا توجد فواتير محفوظة</p>';
+                return;
+            }
+
+            let html = '<table class="comparison-table"><thead><tr><th>الفاتورة</th><th>المبلغ</th><th>اليوم</th><th></th></tr></thead><tbody>';
+
+            bills.forEach((bill, index) => {
+                html += `
+                    <tr>
+                        <td>${bill.name}</td>
+                        <td>${formatNumber(bill.amount)} د.ج</td>
+                        <td>${bill.day}</td>
+                        <td><button style="background: #ff7675; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;" onclick="deleteBill(${index})">🗑️</button></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function deleteBill(index) {
+            if (!confirm('هل تريد حذف هذه الفاتورة?')) return;
+
+            bills.splice(index, 1);
+            localStorage.setItem('bills', JSON.stringify(bills));
+            showBills();
+        }
+
+        // Calculator Functions
+        function calcLoan() {
+            const amount = parseFloat(document.getElementById('loanAmt').value || 0);
+            const rate = parseFloat(document.getElementById('loanRate').value || 0);
+            const months = parseInt(document.getElementById('loanMonths').value || 0);
+            const result = document.getElementById('loanRes');
+
+            if (amount <= 0 || months <= 0) {
+                result.innerHTML = '<div style="color: var(--danger); padding: 10px;">⚠️ أدخل البيانات المطلوبة</div>';
+                return;
+            }
+
+            const monthlyRate = rate / 100 / 12;
+            let monthlyPayment = amount / months;
+            let totalPayment = amount;
+            let totalInterest = 0;
+
+            if (rate > 0) {
+                monthlyPayment = amount * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+                totalPayment = monthlyPayment * months;
+                totalInterest = totalPayment - amount;
+            }
+
+            result.innerHTML = `
+                <div style="padding: 20px; background: linear-gradient(135deg, #6c63ff22, #6c63ff11); border-radius: 10px; margin-top: 15px; border-right: 4px solid var(--primary);">
+                    <p style="margin: 5px 0;"><strong>القسط الشهري:</strong> <span style="color: var(--primary); font-size: 1.3em; font-weight: bold;">${formatNumber(Math.round(monthlyPayment))} د.ج</span></p>
+                    <p style="margin: 5px 0;"><strong>إجمالي المبلغ المدفوع:</strong> ${formatNumber(Math.round(totalPayment))} د.ج</p>
+                    <p style="margin: 5px 0;"><strong>إجمالي الفوائد:</strong> ${formatNumber(Math.round(totalInterest))} د.ج</p>
+                </div>
+            `;
+        }
+
+        function calcZakat() {
+            const savings = parseFloat(document.getElementById('zakatSav').value || 0);
+            const gold = parseFloat(document.getElementById('zakatGold').value || 0);
+            const goldPrice = parseFloat(document.getElementById('zakatPrice').value || 0);
+            const result = document.getElementById('zakatRes');
+
+            const totalWealth = savings + (gold * goldPrice);
+            const nisab = 85 * goldPrice;
+            let zakat = 0;
+
+            if (totalWealth >= nisab && nisab > 0) {
+                zakat = totalWealth * 0.025;
+            }
+
+            result.innerHTML = `
+                <div style="padding: 20px; background: linear-gradient(135deg, #ffd93d22, #ffd93d11); border-radius: 10px; margin-top: 15px; border-right: 4px solid var(--warning);">
+                    <p style="margin: 5px 0;"><strong>إجمالي الثروة:</strong> ${formatNumber(Math.round(totalWealth))} د.ج</p>
+                    <p style="margin: 5px 0;"><strong>النصاب:</strong> ${formatNumber(Math.round(nisab))} د.ج</p>
+                    ${zakat > 0 ? 
+                        `<p style="margin: 5px 0;"><strong style="color: var(--warning); font-size: 1.3em;">${formatNumber(Math.round(zakat))} د.ج</strong></p>` : 
+                        '<p style="color: #666;">الثروة أقل من النصاب - لا زكاة</p>'
+                    }
+                </div>
+            `;
+        }
+
+        function calcInvest() {
+            const initial = parseFloat(document.getElementById('invInit').value || 0);
+            const monthly = parseFloat(document.getElementById('invMon').value || 0);
+            const annualRate = parseFloat(document.getElementById('invRate').value || 0);
+            const years = parseInt(document.getElementById('invYears').value || 0);
+            const result = document.getElementById('invRes');
+
+            if (years <= 0) {
+                result.innerHTML = '<div style="color: var(--danger); padding: 10px;">⚠️ أدخل المدة بالسنوات</div>';
+                return;
+            }
+
+            const months = years * 12;
+            const monthlyRate = annualRate / 100 / 12;
+            let futureValue = initial * Math.pow(1 + monthlyRate, months);
+
+            if (monthly > 0 && monthlyRate > 0) {
+                futureValue += monthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+            } else if (monthly > 0) {
+                futureValue += monthly * months;
+            }
+
+            const totalContributions = initial + (monthly * months);
+            const earnings = futureValue - totalContributions;
+
+            result.innerHTML = `
+                <div style="padding: 20px; background: linear-gradient(135deg, #00d9a522, #00d9a511); border-radius: 10px; margin-top: 15px; border-right: 4px solid var(--success);">
+                    <p style="margin: 5px 0;"><strong>القيمة المستقبلية:</strong> <span style="color: var(--success); font-size: 1.4em; font-weight: bold;">${formatNumber(Math.round(futureValue))} د.ج</span></p>
+                    <p style="margin: 5px 0;"><strong>إجمالي المساهمات:</strong> ${formatNumber(Math.round(totalContributions))} د.ج</p>
+                    <p style="margin: 5px 0;"><strong>الأرباح:</strong> ${formatNumber(Math.round(earnings))} د.ج</p>
+                </div>
+            `;
+        }
+
+        function calcEmerg() {
+            const monthlyExpenses = parseFloat(document.getElementById('emergMon').value || 0);
+            const targetMonths = parseInt(document.getElementById('emergMonths').value || 6);
+            const currentSavings = parseFloat(document.getElementById('emergCurr').value || 0);
+            const result = document.getElementById('emergRes');
+
+            if (monthlyExpenses <= 0) {
+                result.innerHTML = '<div style="color: var(--danger); padding: 10px;">⚠️ أدخل المصروفات الشهرية</div>';
+                return;
+            }
+
+            const target = monthlyExpenses * targetMonths;
+            const progress = (currentSavings / target * 100);
+            let status, color;
+
+            if (progress >= 100) {
+                status = '✅ ممتاز! لديك صندوق طوارئ كامل!';
+                color = 'var(--success)';
+            } else if (progress >= 50) {
+                status = '⚠️ جيد! استمر في الادخار';
+                color = 'var(--info)';
+            } else {
+                status = '❌ ابدأ ببناء صندوق الطوارئ';
+                color = 'var(--danger)';
+            }
+
+            result.innerHTML = `
+                <div style="padding: 20px; background: ${color}22; border-radius: 10px; margin-top: 15px; border-right: 4px solid ${color};">
+                    <p style="margin: 5px 0;"><strong>الهدف:</strong> ${formatNumber(Math.round(target))} د.ج</p>
+                    <p style="margin: 5px 0;"><strong>المدخرات الحالية:</strong> ${formatNumber(Math.round(currentSavings))} د.ج</p>
+                    <div class="progress-bar" style="margin: 15px 0; height: 30px; background: #f0f0f0; border-radius: 15px; overflow: hidden;">
+                        <div class="progress-fill" style="width: ${Math.min(100, progress)}%; background: ${color}; height: 100%; display: flex; align-items: center; padding: 0 10px; color: white; font-weight: bold;">
+                            ${progress.toFixed(1)}%
+                        </div>
+                    </div>
+                    <p style="margin: 5px 0;"><strong style="color: ${color};">${status}</strong></p>
+                </div>
+            `;
+        }
+
+        // Gamification System
+        const achievements = [
+            { id: 1, name: 'البداية', desc: 'حفظ بيانات شهر واحد', icon: '🌟', xp: 10, check: () => getSavedMonthsCount() >= 1 },
+            { id: 2, name: 'المدخر', desc: 'الوصول لمعدل ادخار 20% لـ 3 أشهر', icon: '💰', xp: 50, check: () => checkSavingsRate(20, 3) },
+            { id: 3, name: 'الملتزم', desc: 'استخدام التطبيق لـ 7 أيام متتالية', icon: '📅', xp: 30, check: () => getStreak() >= 7 },
+            { id: 4, name: 'المنظم', desc: 'إضافة 5 فواتير', icon: '🔔', xp: 20, check: () => bills.length >= 5 },
+            { id: 5, name: 'مراقب النفقات', desc: 'مصروفات أقل من 80% لـ 6 أشهر', icon: '👀', xp: 75, check: () => checkExpenseControl(80, 6) },
+            { id: 6, name: 'الثري', desc: 'ادخار 100,000 د.ج', icon: '💎', xp: 150, check: () => getTotalSavings() >= 100000 },
+            { id: 7, name: 'الخبير', desc: 'حفظ بيانات 12 شهر', icon: '📊', xp: 200, check: () => getSavedMonthsCount() >= 12 },
+            { id: 8, name: 'المرتب', desc: 'تسجيل جميع فئات المصروفات', icon: '✅', xp: 40, check: () => checkAllCategories() },
+            { id: 9, name: 'المستثمر', desc: 'تسجيل عوائد استثمارات', icon: '📈', xp: 60, check: () => checkInvestments() },
+            { id: 10, name: 'الحر', desc: 'بدون ديون لـ 3 أشهر', icon: '🆓', xp: 120, check: () => checkDebtFree(3) },
+            { id: 11, name: 'الأسطورة', desc: 'الوصول للمستوى 5', icon: '🏆', xp: 0, check: () => getUserLevel() >= 5 },
+            { id: 12, name: 'المحترف', desc: 'فتح جميع الإنجازات', icon: '🎖️', xp: 500, check: () => getUnlockedCount() >= 11 }
+        ];
+
+        function getSavedMonthsCount() {
+            let count = 0;
+            for (let i = 0; i < 12; i++) {
+                if (monthlyData[i] && monthlyData[i].income > 0 && monthlyData[i].expense > 0) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        function checkSavingsRate(min, num) {
+            let count = 0;
+            for (let i = 0; i < 12; i++) {
+                if (monthlyData[i] && monthlyData[i].income > 0) {
+                    const rate = (monthlyData[i].savings / monthlyData[i].income) * 100;
+                    if (rate >= min) count++;
+                }
+            }
+            return count >= num;
+        }
+
+        function checkExpenseControl(max, num) {
+            let count = 0;
+            for (let i = 0; i < 12; i++) {
+                if (monthlyData[i] && monthlyData[i].income > 0) {
+                    const rate = (monthlyData[i].expense / monthlyData[i].income) * 100;
+                    if (rate <= max) count++;
+                }
+            }
+            return count >= num;
+        }
+
+        function getTotalSavings() {
+            let total = 0;
+            for (let i = 0; i < 12; i++) {
+                if (monthlyData[i] && monthlyData[i].savings > 0) {
+                    total += monthlyData[i].savings;
+                }
+            }
+            return total;
+        }
+
+        function checkAllCategories() {
+            const inputs = ['rent', 'utilities', 'internet', 'insurance', 'loans', 'food', 'dining', 'transport', 'carMaintenance', 'clothes', 'personal', 'education', 'sports', 'entertainment', 'gifts', 'other'];
+            let used = 0;
+            inputs.forEach(id => {
+                if (parseFloat(document.getElementById(id)?.value || 0) > 0) used++;
+            });
+            return used >= 12;
+        }
+
+        function checkInvestments() {
+            return parseFloat(document.getElementById('investments')?.value || 0) > 0;
+        }
+
+        function checkDebtFree(months) {
+            let count = 0;
+            for (let i = 0; i < 12; i++) {
+                if (monthlyData[i] && monthlyData[i].loans === 0) count++;
+            }
+            return count >= months;
+        }
+
+        function getUserLevel() {
+            return parseInt(localStorage.getItem('userLevel')) || 1;
+        }
+
+        function getUserXP() {
+            return parseInt(localStorage.getItem('userXP')) || 0;
+        }
+
+        function getUnlockedCount() {
+            return JSON.parse(localStorage.getItem('unlockedAchievements') || '[]').length;
+        }
+
+        function getStreak() {
+            const last = localStorage.getItem('lastAccess');
+            let streak = parseInt(localStorage.getItem('streak')) || 1;
+            const today = new Date().toDateString();
+
+            if (!last || last !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+
+                if (last === yesterday.toDateString()) {
+                    streak++;
+                } else if (!last) {
+                    streak = 1;
+                } else {
+                    streak = 1;
+                }
+
+                localStorage.setItem('lastAccess', today);
+                localStorage.setItem('streak', streak);
+            }
+
+            return streak;
+        }
+
+        function addXP(amount) {
+            let xp = getUserXP() + amount;
+            let level = getUserLevel();
+            let xpForNext = level * 100;
+
+            while (xp >= xpForNext) {
+                xp -= xpForNext;
+                level++;
+                xpForNext = level * 100;
+                setTimeout(() => alert(`🎉 تهانينا! وصلت للمستوى ${level}!`), 1000);
+            }
+
+            localStorage.setItem('userXP', xp);
+            localStorage.setItem('userLevel', level);
+            updateLevelDisplay();
+        }
+
+        function updateLevelDisplay() {
+            const level = getUserLevel();
+            const xp = getUserXP();
+            const xpForNext = level * 100;
+            const progress = (xp / xpForNext) * 100;
+
+            if (document.getElementById('userLevel')) {
+                document.getElementById('userLevel').textContent = level;
+            }
+
+            if (document.getElementById('currentXP')) {
+                document.getElementById('currentXP').textContent = xp;
+            }
+
+            if (document.getElementById('nextLevelXP')) {
+                document.getElementById('nextLevelXP').textContent = xpForNext;
+            }
+
+            const pb = document.getElementById('levelProgress');
+            if (pb) {
+                pb.style.width = progress + '%';
+                pb.textContent = `${xp}/${xpForNext} XP`;
+            }
+        }
+
+        function updateAchievements() {
+            const unlocked = JSON.parse(localStorage.getItem('unlockedAchievements') || '[]');
+            const container = document.getElementById('achievementsList');
+            if (!container) return;
+
+            let html = '';
+            let newUnlocks = [];
+
+            achievements.forEach(a => {
+                const isUnlocked = unlocked.includes(a.id);
+                const canUnlock = !isUnlocked && a.check();
+
+                if (canUnlock) {
+                    newUnlocks.push(a);
+                    unlocked.push(a.id);
+                }
+
+                const opacity = (isUnlocked || canUnlock) ? 1 : 0.4;
+                const bg = (isUnlocked || canUnlock) ? 'linear-gradient(135deg, #667eea, #764ba2)' : '#e0e0e0';
+                const textColor = (isUnlocked || canUnlock) ? 'white' : '#999';
+
+                html += `
+                    <div style="padding: 15px; background: ${bg}; border-radius: 12px; text-align: center; opacity: ${opacity}; transition: all 0.3s; margin-bottom: 10px;">
+                        <div style="font-size: 2.5em; margin-bottom: 10px;">${a.icon}</div>
+                        <div style="font-weight: bold; color: ${textColor}; margin-bottom: 5px;">${a.name}</div>
+                        <div style="font-size: 0.85em; color: ${textColor}; opacity: 0.9;">${a.desc}</div>
+                        <div style="margin-top: 10px; font-weight: bold; color: ${textColor};">${(isUnlocked || canUnlock) ? '✅' : ''} ${a.xp} XP</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            if (newUnlocks.length > 0) {
+                localStorage.setItem('unlockedAchievements', JSON.stringify(unlocked));
+                newUnlocks.forEach(a => {
+                    addXP(a.xp);
+                    setTimeout(() => alert(`🎉 إنجاز جديد! ${a.icon} ${a.name}`), 500);
+                });
+            }
+
+            if (document.getElementById('achievementCount')) {
+                document.getElementById('achievementCount').textContent = unlocked.length;
+            }
+        }
+
+        function updateGamification() {
+            updateAchievements();
+            updateLevelDisplay();
+        }
+
+        // Settings Modal
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function exportToExcel() {
+            alert('📥 ميزة التصدير ستكون متاحة قريباً!');
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function resetData() {
+            if (!confirm('⚠️ هل أنت متأكد من حذف جميع البيانات؟')) return;
+
+            localStorage.clear();
+            location.reload();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            calculateAll();
+            displayGoals();
+            showBills();
+            updateMonthsSummary();
+            updateMonthlyStats();
+            updateGamification();
+
+            // Set current month
+            document.getElementById('monthSelect').value = new Date().getMonth();
+
+            // Auto-save on input change
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateAll);
+            });
+
+            // Update streak
+            getStreak();
+
+            // Close modal on outside click
+            document.getElementById('settingsModal').addEventListener('click', function(e) {
+                if (e.target === this) closeSettings();
+            });
+        });
+    </script>
+</body>
+</html>
